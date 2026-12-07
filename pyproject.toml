@@ -66,7 +66,7 @@ lint = ["ruff==0.17.6"]
 typecheck = [
   "mypy==2.4.1",
   "networkx-stubs==0.0.1",
-  "pandas-stubs==3.1.0.261029",
+  "pandas-stubs==3.1.2.261202",
   "pytest==9.2.0",
   "types-freezegun==1.1.10",
   "types-requests==2.33.0.20261030",
