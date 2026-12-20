@@ -1,5 +1,5 @@
 """
-Tests for AHB documents in the nested table layout (published by the BDEW since mid 2025).
+Tests for AHB documents in the nested and old table layouts.
 """
 
 from pathlib import Path
@@ -18,6 +18,7 @@ from kohlrahbi.read_functions import (
 )
 from kohlrahbi.table_header import PruefiMetaData
 from kohlrahbi.unfoldedahb import UnfoldedAhb
+from unittests import path_to_test_files_fv2310
 
 _test_files = Path(__file__).parent / "test-files"
 _nested_layout_ahb = _test_files / "FV2610" / "AHB_ORDCHG_1.1_20261001_99991231_20261001_ooox_12179.docx"
@@ -146,6 +147,24 @@ class TestNestedLayout:
         flat_ahb = UnfoldedAhb.from_ahb_table(ahb_table=ahb_table, pruefi="39001").convert_to_flat_ahb()
         assert flat_ahb.meta.description == "Weiterleitung der Stornierung"
         assert flat_ahb.meta.direction == "NB an MSB"
+
+
+def test_flat_ahb_uses_metadata_of_its_own_pruefi_in_old_layout() -> None:
+    partin_ahb = path_to_test_files_fv2310 / (
+        "PARTINAHB-informatorischeLesefassung1.0cKonsolidierteLesefassungmit"
+        "FehlerkorrekturenStand29.09.2023_20240402_20231001.docx"
+    )
+    pruefi = "37001"
+    ahb_table = get_ahb_table(docx.Document(str(partin_ahb)), pruefi)
+    assert ahb_table is not None
+    first, second, *_ = ahb_table.metadata
+    assert (first.pruefidentifikator, second.pruefidentifikator) == ("37000", pruefi)
+    assert second.name and first.name != second.name
+    assert second.communication_direction and first.communication_direction != second.communication_direction
+
+    # The old layout wraps text across tab-aligned paragraphs. Compare with the matching header fields.
+    flat_ahb = UnfoldedAhb.from_ahb_table(ahb_table=ahb_table, pruefi=pruefi).convert_to_flat_ahb()
+    assert (flat_ahb.meta.description, flat_ahb.meta.direction) == (second.name, second.communication_direction)
 
 
 @pytest.mark.parametrize(
