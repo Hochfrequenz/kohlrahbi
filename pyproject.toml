@@ -64,7 +64,7 @@ test = [
 ]
 lint = ["ruff==0.17.8"]
 typecheck = [
-  "mypy==2.4.1",
+  "mypy==2.5.0",
   "networkx-stubs==0.0.1",
   "pandas-stubs==3.1.2.261202",
   "pytest==9.2.0",
